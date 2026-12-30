@@ -32,7 +32,7 @@ Resources:
                   - 'repo:simplificamais/adapcon-utils-js:pull_request'
                   - 'repo:simplificamais@218639074/adapcon-utils-js@412204640:pull_request'
       Policies:
-        # Only what __tests__/email needs: send one test email and look up a secret that does not exist.
+        # Only what __tests__/email needs: send one test email.
         - PolicyName: email-tests
           PolicyDocument:
             Version: '2012-10-17'
@@ -46,10 +46,6 @@ Resources:
                     ses:FromAddress: test@portaldocliente.online
                   ForAllValues:StringEquals:
                     ses:Recipients: test@portaldocliente.online
-              - Sid: LookUpTheMissingSecret
-                Effect: Allow
-                Action: secretsmanager:GetSecretValue
-                Resource: !Sub 'arn:${AWS::Partition}:secretsmanager:us-east-1:${AWS::AccountId}:secret:adapcon-utils-js-missing-secret'
 
 Outputs:
   TestRoleArn:
