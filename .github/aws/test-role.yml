@@ -49,11 +49,7 @@ Resources:
               - Sid: LookUpTheMissingSecret
                 Effect: Allow
                 Action: secretsmanager:GetSecretValue
-                # AWS checks a missing secret against its bare name, which no ARN matches.
-                Resource: '*'
-                Condition:
-                  StringEquals:
-                    secretsmanager:SecretId: resource
+                Resource: !Sub 'arn:${AWS::Partition}:secretsmanager:us-east-1:${AWS::AccountId}:secret:adapcon-utils-js-missing-secret'
 
 Outputs:
   TestRoleArn:

@@ -18,7 +18,7 @@ describe('send', () => {
       to: ['test@portaldocliente.online'],
       html: 'Test of email',
       subject: 'Email Test',
-      serviceSecretArn: 'resource'
+      serviceSecretArn: 'arn:aws:secretsmanager:us-east-1:924990717810:secret:adapcon-utils-js-missing-secret'
     })).rejects.toThrow("Secrets Manager can't find the specified secret.")
   })
 
