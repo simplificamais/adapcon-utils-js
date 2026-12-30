@@ -19,7 +19,7 @@ describe('send', () => {
       html: 'Test of email',
       subject: 'Email Test',
       serviceSecretArn: 'resource'
-    })).rejects.toThrow("Secrets Manager can't find the specified secret.")
+    })).rejects.toThrow(/Secrets Manager can't find the specified secret|not authorized to perform: secretsmanager:GetSecretValue/)
   })
 
   it('Should send an email with a simple message', async () => {

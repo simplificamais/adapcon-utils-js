@@ -16,6 +16,9 @@ jobs:
   unitTests:
     name: Tests from pull-request
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # OIDC token for the AWS test role
     steps:
       - name: Commit Checkout
         uses: actions/checkout@v2
@@ -25,16 +28,12 @@ jobs:
         with:
           node-version: '16.x'
       
-      - name: Load AWS credentials
-        id: aws
-        run: sh .github/scripts/load-aws-env.sh '${{ toJson(secrets) }}'
-      
       - name: Set up AWS credentials
-        uses: aws-actions/configure-aws-credentials@v1
+        uses: aws-actions/configure-aws-credentials@v6
         with:
-          aws-access-key-id: ${{ steps.aws.outputs.aws_key}}
-          aws-secret-access-key: ${{ steps.aws.outputs.aws_secret }}
-          aws-region: ${{ steps.aws.outputs.aws_region }}
+          role-to-assume: arn:aws:iam::924990717810:role/adapcon-utils-js-test
+          role-session-name: github-${{ github.run_id }}-${{ github.run_attempt }}
+          aws-region: sa-east-1
 
       - name: npm install
         run: npm ci

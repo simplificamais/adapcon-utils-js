@@ -1,0 +1,52 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Role that GitHub Actions assumes through OIDC to test simplificamais/adapcon-utils-js
+
+# Applied by hand by an AWS admin, in the production account. CI must never deploy this stack.
+#
+#   aws cloudformation deploy --profile <admin profile> --region sa-east-1 \
+#     --stack-name adapcon-utils-js-github-oidc \
+#     --template-file .github/aws/test-role.yml --capabilities CAPABILITY_NAMED_IAM
+#
+# The GitHub OIDC provider already exists in the account (stack sia-prod-bootstrap).
+
+Resources:
+  TestRole:
+    Type: AWS::IAM::Role
+    Properties:
+      # .github/workflows/pull-request.yml uses this name.
+      RoleName: adapcon-utils-js-test
+      Description: Assumed by GitHub Actions to test pull requests of simplificamais/adapcon-utils-js
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com'
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                # The second format carries the immutable owner and repository ids.
+                token.actions.githubusercontent.com:sub:
+                  - 'repo:simplificamais/adapcon-utils-js:pull_request'
+                  - 'repo:simplificamais@218639074/adapcon-utils-js@412204640:pull_request'
+      Policies:
+        # Only what __tests__/email needs: send one test email.
+        - PolicyName: email-tests
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: SendTheTestEmail
+                Effect: Allow
+                Action: ses:SendEmail
+                Resource: '*'
+                Condition:
+                  StringEquals:
+                    ses:FromAddress: test@portaldocliente.online
+                  ForAllValues:StringEquals:
+                    ses:Recipients: test@portaldocliente.online
+
+Outputs:
+  TestRoleArn:
+    Value: !GetAtt TestRole.Arn
